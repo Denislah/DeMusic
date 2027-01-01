@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - demusic/source-migration
 
 permissions:
   contents: read
@@ -14,17 +14,10 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout DeMusic branding assets
+      - name: Checkout DeMusic source
         uses: actions/checkout@v4
         with:
-          path: branding
-
-      - name: Checkout MetroList Android source
-        uses: actions/checkout@v4
-        with:
-          repository: Denislah/Metrolist
-          ref: main
-          path: source
+          ref: ${{ github.ref }}
           submodules: recursive
 
       - name: Setup Java 25
@@ -43,7 +36,7 @@ jobs:
           packages: platform-tools
 
       - name: Apply DeMusic liquid-glass branding
-        working-directory: source
+        working-directory: .
         shell: bash
         run: |
           python3 - <<'PY'
@@ -67,7 +60,7 @@ jobs:
           strings.write_text(data)
 
           # Use the exact user-supplied DeMusic logo for the Android launcher.
-          shutil.copyfile("../branding/assets/demusic-logo.webp",
+          shutil.copyfile("assets/demusic-logo.webp",
                           "androidApp/src/main/res/drawable-nodpi/demusic_logo.webp")
           Path("androidApp/src/main/res/drawable/ic_launcher_foreground.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
           <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
@@ -179,7 +172,7 @@ jobs:
           PY
 
       - name: Build DeMusic Android APK
-        working-directory: source
+        working-directory: .
         run: |
           chmod +x gradlew
           ./gradlew :androidApp:assembleStandardDebug --no-daemon
@@ -188,6 +181,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DeMusic-Liquid-Glass-APK
-          path: source/androidApp/build/outputs/apk/standard/debug/*.apk
+          path: androidApp/build/outputs/apk/standard/debug/*.apk
           if-no-files-found: error
           retention-days: 7
