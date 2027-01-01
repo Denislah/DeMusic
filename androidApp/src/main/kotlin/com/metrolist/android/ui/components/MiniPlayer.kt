@@ -783,12 +783,10 @@ internal fun MiniPlayerCard(
         cornerRadius = cornerRadius,
         elevation = 8.dp,
         color = backgroundColor,
-        border =
-            if (isModern) {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            } else {
-                null
-            },
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = if (isModern) 0.30f else 0.18f),
+        ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (background == MiniPlayerBackground.BLURRED_ARTWORK) {
