@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout MetroList source
+      - name: Checkout MetroList Android source
         uses: actions/checkout@v4
         with:
           repository: Denislah/Metrolist
@@ -38,12 +38,61 @@ jobs:
           cmdline-tools-version: 15859902
           packages: platform-tools
 
-      - name: Rename application
+      - name: Apply DeMusic branding and player redesign
         working-directory: source
+        shell: bash
         run: |
-          sed -i -e 's/<string name="app_name" translatable="false">Metrolist<\/string>/<string name="app_name" translatable="false">DeMusic<\/string>/' -e 's/<string name="app_name_debug" translatable="false">Metrolist Debug<\/string>/<string name="app_name_debug" translatable="false">DeMusic<\/string>/' shared/src/commonMain/composeResources/values/strings.xml
+          python3 - <<'PY'
+          from pathlib import Path
 
-      - name: Build DeMusic APK
+          strings = Path("shared/src/commonMain/composeResources/values/strings.xml")
+          data = strings.read_text()
+          data = data.replace(
+              '<string name="app_name" translatable="false">Metrolist</string>',
+              '<string name="app_name" translatable="false">DeMusic</string>'
+          ).replace(
+              '<string name="app_name_debug" translatable="false">Metrolist Debug</string>',
+              '<string name="app_name_debug" translatable="false">DeMusic</string>'
+          )
+          strings.write_text(data)
+
+          player = Path("shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/FullscreenPlayer.kt")
+          data = player.read_text()
+
+          old_art = """.fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
+                                  .aspectRatio(1f)
+                                  .clip(RoundedCornerShape(28.dp))
+                                  .shadow(24.dp, RoundedCornerShape(28.dp))"""
+          new_art = """.fillMaxWidth(if (isSplitScreen) 1f else 0.74f)
+                                  .aspectRatio(1f)
+                                  .clip(RoundedCornerShape(34.dp))
+                                  .shadow(30.dp, RoundedCornerShape(34.dp))"""
+          if old_art not in data:
+              raise SystemExit("DeMusic patch stopped: artwork layout anchor not found")
+          data = data.replace(old_art, new_art, 1)
+
+          old_scrim = ".background(Color.Black.copy(alpha = 0.5f)),"
+          if old_scrim not in data:
+              raise SystemExit("DeMusic patch stopped: player scrim anchor not found")
+          data = data.replace(old_scrim, ".background(Color.Black.copy(alpha = 0.22f)),", 1)
+
+          old_panel = """.align(Alignment.BottomCenter)
+                              .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 24.dp, end = rightPadding + 24.dp)
+                              .fillMaxWidth(),"""
+          new_panel = """.align(Alignment.BottomCenter)
+                              .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 20.dp, end = rightPadding + 20.dp)
+                              .fillMaxWidth()
+                              .clip(RoundedCornerShape(28.dp))
+                              .background(Color(0xCC071510))
+                              .padding(horizontal = 16.dp, vertical = 14.dp),"""
+          if old_panel not in data:
+              raise SystemExit("DeMusic patch stopped: glass control panel anchor not found")
+          data = data.replace(old_panel, new_panel, 1)
+          player.write_text(data)
+          print("DeMusic branding + emerald glass player UI applied.")
+          PY
+
+      - name: Build DeMusic Android APK
         working-directory: source
         run: |
           chmod +x gradlew
@@ -52,7 +101,7 @@ jobs:
       - name: Upload DeMusic APK
         uses: actions/upload-artifact@v4
         with:
-          name: DeMusic-APK
+          name: DeMusic-Android-APK
           path: source/androidApp/build/outputs/apk/standard/debug/*.apk
           if-no-files-found: error
           retention-days: 7
