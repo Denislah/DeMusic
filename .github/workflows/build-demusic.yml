@@ -59,35 +59,24 @@ jobs:
           player = Path("shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/FullscreenPlayer.kt")
           data = player.read_text()
 
-          old_art = """.fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
-                                  .aspectRatio(1f)
-                                  .clip(RoundedCornerShape(28.dp))
-                                  .shadow(24.dp, RoundedCornerShape(28.dp))"""
-          new_art = """.fillMaxWidth(if (isSplitScreen) 1f else 0.74f)
-                                  .aspectRatio(1f)
-                                  .clip(RoundedCornerShape(34.dp))
-                                  .shadow(30.dp, RoundedCornerShape(34.dp))"""
-          if old_art not in data:
-              raise SystemExit("DeMusic patch stopped: artwork layout anchor not found")
-          data = data.replace(old_art, new_art, 1)
-
-          old_scrim = ".background(Color.Black.copy(alpha = 0.5f)),"
-          if old_scrim not in data:
-              raise SystemExit("DeMusic patch stopped: player scrim anchor not found")
-          data = data.replace(old_scrim, ".background(Color.Black.copy(alpha = 0.22f)),", 1)
-
-          old_panel = """.align(Alignment.BottomCenter)
-                              .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 24.dp, end = rightPadding + 24.dp)
-                              .fillMaxWidth(),"""
-          new_panel = """.align(Alignment.BottomCenter)
+          import re
+          art = ".fillMaxWidth(if (isSplitScreen) 1f else 0.8f)"
+          if art not in data:
+              raise SystemExit("DeMusic patch stopped: artwork width anchor not found")
+          data = data.replace(art, ".fillMaxWidth(if (isSplitScreen) 1f else 0.74f)", 1)
+          data = data.replace(".clip(RoundedCornerShape(28.dp))\n                                .shadow(24.dp, RoundedCornerShape(28.dp))",
+                              ".clip(RoundedCornerShape(34.dp))\n                                .shadow(30.dp, RoundedCornerShape(34.dp))", 1)
+          data = data.replace(".background(Color.Black.copy(alpha = 0.5f)),",
+                              ".background(Color.Black.copy(alpha = 0.22f)),", 1)
+          panel = re.compile(r"(\.align\(Alignment\.BottomCenter\)\s*\.padding\(bottom = bottomPadding \+ 16\.dp, start = leftPadding \+ 24\.dp, end = rightPadding \+ 24\.dp\)\s*\.fillMaxWidth\(\)),")
+          data, count = panel.subn(""".align(Alignment.BottomCenter)
                               .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 20.dp, end = rightPadding + 20.dp)
                               .fillMaxWidth()
                               .clip(RoundedCornerShape(28.dp))
                               .background(Color(0xCC071510))
-                              .padding(horizontal = 16.dp, vertical = 14.dp),"""
-          if old_panel not in data:
+                              .padding(horizontal = 16.dp, vertical = 14.dp),""", data, count=1)
+          if count != 1:
               raise SystemExit("DeMusic patch stopped: glass control panel anchor not found")
-          data = data.replace(old_panel, new_panel, 1)
           player.write_text(data)
           print("DeMusic branding + emerald glass player UI applied.")
           PY
