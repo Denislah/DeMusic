@@ -437,7 +437,7 @@ private fun FullscreenControlsOverlay(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f)),
+                        .background(Color.Black.copy(alpha = 0.34f)),
             ) {
                 val systemBarsPadding = playerSystemBars().asPaddingValues()
                 val topPadding = systemBarsPadding.calculateTopPadding()
