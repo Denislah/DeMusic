@@ -86,9 +86,16 @@ fun PlayerSheetSurface(
     val backdrop = LocalContentBackdrop.current
     // A shadow would show through the translucent container.
     val visibleElevation = if (backdrop == null) elevation else 0.dp
+    // A restrained highlight keeps translucent player surfaces readable over album artwork.
+    val glassBorder =
+        border ?: if (backdrop != null) {
+            BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+        } else {
+            null
+        }
     val style =
-        remember(color, cornerRadius, expressive, visibleElevation, border, backdrop) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, visibleElevation, border, backdrop)
+        remember(color, cornerRadius, expressive, visibleElevation, glassBorder, backdrop) {
+            PlayerSheetContainerStyle(color, cornerRadius, expressive, visibleElevation, glassBorder, backdrop)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
@@ -110,7 +117,7 @@ fun PlayerSheetSurface(
         )
     val surfaceColor = if (container == null && backdrop == null) color else Color.Transparent
     val surfaceElevation = if (container == null) visibleElevation else 0.dp
-    val surfaceBorder = if (container == null) border else null
+    val surfaceBorder = if (container == null) glassBorder else null
     if (onClick == null) {
         Surface(
             modifier = surfaceModifier,
