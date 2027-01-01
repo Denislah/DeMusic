@@ -166,6 +166,7 @@ fun ExpressiveFilterChip(
         modifier =
             modifier
                 .heightIn(min = chipHeight)
+                .border(1.dp, Color(0x669CCBFF), ToggleButtonDefaults.shape)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {
