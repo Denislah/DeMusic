@@ -1,4 +1,4 @@
-name: Build DeMusic APK
+name: Build DeMusic Installable APK
 
 on:
   workflow_dispatch:
@@ -47,12 +47,12 @@ jobs:
         working-directory: source
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleFossRelease --no-daemon
+          ./gradlew :androidApp:assembleFossDebug --no-daemon
 
       - name: Upload DeMusic APK
         uses: actions/upload-artifact@v4
         with:
           name: DeMusic-APK
-          path: source/androidApp/build/outputs/apk/foss/release/*.apk
+          path: source/androidApp/build/outputs/apk/foss/debug/*.apk
           if-no-files-found: error
           retention-days: 7
