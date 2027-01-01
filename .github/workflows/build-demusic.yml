@@ -41,18 +41,18 @@ jobs:
       - name: Rename application
         working-directory: source
         run: |
-          sed -i 's/<string name="app_name" translatable="false">Metrolist<\/string>/<string name="app_name" translatable="false">DeMusic<\/string>/' shared/src/commonMain/composeResources/values/strings.xml
+          sed -i -e 's/<string name="app_name" translatable="false">Metrolist<\/string>/<string name="app_name" translatable="false">DeMusic<\/string>/' -e 's/<string name="app_name_debug" translatable="false">Metrolist Debug<\/string>/<string name="app_name_debug" translatable="false">DeMusic<\/string>/' shared/src/commonMain/composeResources/values/strings.xml
 
       - name: Build DeMusic APK
         working-directory: source
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleFossDebug --no-daemon
+          ./gradlew :androidApp:assembleStandardDebug --no-daemon
 
       - name: Upload DeMusic APK
         uses: actions/upload-artifact@v4
         with:
           name: DeMusic-APK
-          path: source/androidApp/build/outputs/apk/foss/debug/*.apk
+          path: source/androidApp/build/outputs/apk/standard/debug/*.apk
           if-no-files-found: error
           retention-days: 7
