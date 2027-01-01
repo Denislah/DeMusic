@@ -90,6 +90,53 @@ jobs:
                        "dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,",
                        "dynamicColor: Boolean = false,", "Android dynamic theme")
 
+          # Force the app's explicit theme arguments, not only the function defaults.
+          replace_once("androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt",
+                       "dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,",
+                       "dynamicColor = false,", "force DeMusic palette")
+          app = Path("androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt")
+          data = app.read_text()
+          data, count = re.subn(
+              r"(?m)^        themeColor =\n            resolveThemeSeedColor\(.*?^            \),",
+              "        themeColor = Color(0xFF9CCBFF),",
+              data, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit("DeMusic patch stopped: app theme seed anchor not found")
+          data = data.replace("themeColorFromArtwork = artworkSeedColor != null,",
+                              "themeColorFromArtwork = false,", 1)
+          app.write_text(data)
+
+          # Apply a consistent midnight-blue / translucent ice-glass Material palette.
+          theme = Path("androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt")
+          data = theme.read_text()
+          old = "val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)"
+          new = """val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor).copy(
+              primary = Color(0xFF9CCBFF),
+              onPrimary = Color(0xFF071326),
+              primaryContainer = Color(0xFF234C7B),
+              onPrimaryContainer = Color(0xFFEAF4FF),
+              secondary = Color(0xFFB9D7FF),
+              onSecondary = Color(0xFF071326),
+              secondaryContainer = Color(0xFF31547D),
+              onSecondaryContainer = Color(0xFFEAF4FF),
+              background = Color(0xFF050B18),
+              onBackground = Color(0xFFEAF4FF),
+              surface = Color(0xFF071326),
+              onSurface = Color(0xFFEAF4FF),
+              surfaceVariant = Color(0xFF142A49),
+              onSurfaceVariant = Color(0xFFB8CBE3),
+              surfaceContainerLowest = Color(0xFF050B18),
+              surfaceContainerLow = Color(0xCC102440),
+              surfaceContainer = Color(0xCC173253),
+              surfaceContainerHigh = Color(0xE61D3B60),
+              surfaceContainerHighest = Color(0xF0244770),
+              outline = Color(0xFF769BCB),
+              outlineVariant = Color(0xFF3D5B80),
+          )"""
+          if old not in data:
+              raise SystemExit("DeMusic patch stopped: Android color scheme anchor not found")
+          theme.write_text(data.replace(old, new, 1))
+
           nav = Path("shared/src/commonMain/kotlin/com/metrolist/shared/ui/navigation/FloatingNavigationBar.kt")
           data = nav.read_text()
           data = data.replace("import androidx.compose.ui.draw.clip",
