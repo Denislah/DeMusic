@@ -462,7 +462,7 @@ fun SearchScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF102844), Color(0xFF061326), Color(0xFF040D1B))))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF21152B), Color(0xFF100F19), Color(0xFF090A11))))
                     .padding(paddingValues)
                     .nestedScroll(fabNestedScrollConnection),
             contentAlignment = Alignment.TopCenter,
