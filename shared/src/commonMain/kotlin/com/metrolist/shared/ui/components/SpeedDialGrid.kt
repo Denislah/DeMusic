@@ -496,7 +496,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .border(1.dp, Color(0x889CCBFF), shape)
+                .border(1.dp, Color(0x55FFFFFF), shape)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -552,8 +552,8 @@ fun SpeedDialGridItem(
                 .fillMaxWidth()
                 .padding(4.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xB30B1D38))
-                .border(1.dp, Color(0x669CCBFF), RoundedCornerShape(10.dp))
+                .background(Color(0xB315181B))
+                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(10.dp))
                 .height(42.dp),
         )
 

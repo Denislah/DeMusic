@@ -157,16 +157,16 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(chipHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = Color(0x663B5D83),
-                contentColor = Color(0xFFEAF4FF),
-                checkedContainerColor = Color(0xB38ABEFF),
-                checkedContentColor = Color(0xFF07182D),
+                containerColor = Color(0x6633393F),
+                contentColor = Color(0xFFF1F3F5),
+                checkedContainerColor = Color(0xFF2EE676),
+                checkedContentColor = Color(0xFF04210F),
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
                 .heightIn(min = chipHeight)
-                .border(1.dp, Color(0x669CCBFF), ToggleButtonDefaults.shape)
+                .border(1.dp, Color(0x33FFFFFF), ToggleButtonDefaults.shape)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {

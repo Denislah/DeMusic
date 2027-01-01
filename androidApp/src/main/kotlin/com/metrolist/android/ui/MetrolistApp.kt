@@ -485,15 +485,9 @@ fun MetrolistApp(
             .takeIf { songArtworkColorsEnabled }
     MetrolistTheme(
         darkTheme = darkTheme,
-        dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
-        themeColor =
-            resolveThemeSeedColor(
-                materialYouEnabled = materialYouEnabled,
-                songArtworkColorsEnabled = songArtworkColorsEnabled,
-                selectedThemeColor = Settings.shared.selectedThemeColor,
-                artworkSeedColor = artworkSeedColor,
-            ),
-        themeColorFromArtwork = artworkSeedColor != null,
+        dynamicColor = false,
+        themeColor = Color(0xFF2EE676),
+        themeColorFromArtwork = false,
         pureBlack = pureBlack,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface

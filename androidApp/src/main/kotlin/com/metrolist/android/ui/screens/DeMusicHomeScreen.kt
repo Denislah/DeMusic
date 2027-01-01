@@ -36,12 +36,12 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.metrolist.shared.model.SongItem
 
-private val DeMusicBackground = Color(0xFF160B1D)
-private val DeMusicSurface = Color(0xFF26152D)
-private val DeMusicSurfaceAlt = Color(0xFF321B38)
-private val DeMusicAccent = Color(0xFFE8A9D8)
-private val DeMusicMuted = Color(0xFFB9A6BC)
-private val DeMusicText = Color(0xFFFFF5FF)
+private val DeMusicBackground = Color(0xFF0E1113)
+private val DeMusicSurface = Color(0xFF1A1D21)
+private val DeMusicSurfaceAlt = Color(0xFF1F2327)
+private val DeMusicAccent = Color(0xFF2EE676)
+private val DeMusicMuted = Color(0xFFABB2B9)
+private val DeMusicText = Color(0xFFF5F7F8)
 
 /** DeMusic home UI. Music data and playback remain connected to MetroList's Android engine. */
 @Composable
@@ -58,7 +58,7 @@ fun DeMusicHomeScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF211027), DeMusicBackground, Color(0xFF100912)),
+                    listOf(Color(0xFF161A1D), DeMusicBackground, Color(0xFF0E1113)),
                 ),
             ),
         contentPadding = PaddingValues(
@@ -82,8 +82,8 @@ fun DeMusicHomeScreen(
                 }
                 Box(
                     Modifier.size(44.dp).clip(CircleShape)
-                        .background(Color(0xFF39213F))
-                        .border(1.dp, Color(0xFF70436F), CircleShape),
+                        .background(Color(0xFF22262A))
+                        .border(1.dp, Color(0xFF246B43), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("D", color = DeMusicAccent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -97,25 +97,25 @@ fun DeMusicHomeScreen(
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFF673B68), Color(0xFF3A2448), Color(0xFF24172F)),
+                            listOf(Color(0xFF1F4D33), Color(0xFF22262A), Color(0xFF1A1D21)),
                         ),
                     )
-                    .border(1.dp, Color(0x665F3C64), RoundedCornerShape(26.dp))
+                    .border(1.dp, Color(0x663A4248), RoundedCornerShape(26.dp))
                     .padding(19.dp),
                 verticalArrangement = Arrangement.spacedBy(13.dp),
             ) {
-                Text("MIX UNTUK HARI INI", color = Color(0xFFFFC8EC), fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Text("MIX UNTUK HARI INI", color = Color(0xFF8CF5B6), fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
                 Text("Biarkan musik\nmenemani harimu.", color = Color.White, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Putar acak koleksimu", color = Color(0xFFE8D6EA), fontSize = 12.sp)
+                    Text("Putar acak koleksimu", color = Color(0xFFDDE2E6), fontSize = 12.sp)
                     Spacer(Modifier.weight(1f))
                     Box(
                         Modifier.size(48.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(0xFFFFD4EF), Color(0xFFD98ACB))))
+                            .background(Brush.linearGradient(listOf(Color(0xFFB6FAD0), Color(0xFF1DB954))))
                             .clickable(onClick = onShuffle),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("▶", color = Color(0xFF281329), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("▶", color = Color(0xFF1A1D21), fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -134,10 +134,10 @@ fun DeMusicHomeScreen(
                         Box(
                             Modifier.clip(RoundedCornerShape(50))
                                 .background(if (index == 0) DeMusicAccent else DeMusicSurface)
-                                .border(1.dp, Color(0x334F3653), RoundedCornerShape(50))
+                                .border(1.dp, Color(0x333A4248), RoundedCornerShape(50))
                                 .padding(horizontal = 16.dp, vertical = 9.dp),
                         ) {
-                            Text(label, color = if (index == 0) Color(0xFF281329) else DeMusicMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text(label, color = if (index == 0) Color(0xFF1A1D21) else DeMusicMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -176,7 +176,7 @@ fun DeMusicHomeScreen(
                             Box(
                                 Modifier.size(142.dp).clip(RoundedCornerShape(19.dp))
                                     .background(DeMusicSurface)
-                                    .border(1.dp, Color(0x665F3C64), RoundedCornerShape(19.dp)),
+                                    .border(1.dp, Color(0x663A4248), RoundedCornerShape(19.dp)),
                             ) {
                                 AsyncImage(
                                     model = song.thumbnail,
@@ -186,7 +186,7 @@ fun DeMusicHomeScreen(
                                 Box(
                                     Modifier.align(Alignment.BottomEnd).padding(8.dp)
                                         .size(32.dp).clip(CircleShape)
-                                        .background(Color(0xCC211027)),
+                                        .background(Color(0xCC161A1D)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text("▶", color = Color.White, fontSize = 12.sp)
@@ -207,7 +207,7 @@ fun DeMusicHomeScreen(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(17.dp))
                         .background(DeMusicSurface.copy(alpha = 0.88f))
-                        .border(1.dp, Color(0x334F3653), RoundedCornerShape(17.dp))
+                        .border(1.dp, Color(0x333A4248), RoundedCornerShape(17.dp))
                         .clickable { onSongClick(song) }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -234,7 +234,7 @@ private fun DeMusicPanel(content: @Composable () -> Unit) {
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(DeMusicSurface)
-            .border(1.dp, Color(0x554F3653), RoundedCornerShape(20.dp)),
+            .border(1.dp, Color(0x553A4248), RoundedCornerShape(20.dp)),
     ) {
         content()
     }

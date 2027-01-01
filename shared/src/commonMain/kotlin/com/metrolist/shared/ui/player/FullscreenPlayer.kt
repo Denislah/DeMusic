@@ -235,10 +235,10 @@ fun FullscreenPlayerContent(
                         contentDescription = stringResource(Res.string.album_art),
                         modifier =
                             Modifier
-                                .fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
+                                .fillMaxWidth(if (isSplitScreen) 1f else 0.76f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(28.dp))
-                                .shadow(24.dp, RoundedCornerShape(28.dp)),
+                                .clip(RoundedCornerShape(34.dp))
+                                .shadow(30.dp, RoundedCornerShape(34.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 }
@@ -512,8 +512,11 @@ private fun FullscreenControlsOverlay(
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 24.dp, end = rightPadding + 24.dp)
-                            .fillMaxWidth(),
+                    .padding(bottom = bottomPadding + 16.dp, start = leftPadding + 20.dp, end = rightPadding + 20.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(Color(0xCC121416))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

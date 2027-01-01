@@ -55,14 +55,39 @@ fun MetrolistTheme(
     pureBlack: Boolean = false,
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
-    dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    // DeMusic has a single dark look, whatever the system theme is.
+    @Suppress("NAME_SHADOWING")
+    val darkTheme = true
     val context = LocalContext.current
     SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor).copy(
+    primary = Color(0xFF2EE676),
+    onPrimary = Color(0xFF04210F),
+    primaryContainer = Color(0xFF14532D),
+    onPrimaryContainer = Color(0xFFD7FFE6),
+    secondary = Color(0xFFA7F3C4),
+    onSecondary = Color(0xFF04210F),
+    secondaryContainer = Color(0xFF1F3D2B),
+    onSecondaryContainer = Color(0xFFD7FFE6),
+    background = Color(0xFF0E1113),
+    onBackground = Color(0xFFF1F3F5),
+    surface = Color(0xFF0E1113),
+    onSurface = Color(0xFFF1F3F5),
+    surfaceVariant = Color(0xFF22262A),
+    onSurfaceVariant = Color(0xFFABB2B9),
+    surfaceContainerLowest = Color(0xFF0A0C0E),
+    surfaceContainerLow = Color(0xFF15181B),
+    surfaceContainer = Color(0xFF1A1D21),
+    surfaceContainerHigh = Color(0xFF22262A),
+    surfaceContainerHighest = Color(0xFF2B3034),
+    outline = Color(0xFF6B737B),
+    outlineVariant = Color(0xFF33393F),
+)
     val playerDarkColorScheme =
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
