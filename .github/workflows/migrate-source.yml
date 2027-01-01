@@ -1,0 +1,65 @@
+name: Migrate Metrolist source into DeMusic
+
+on:
+  push:
+    branches:
+      - demusic/source-migration
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demusic-source-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Vendor pinned Metrolist source
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout DeMusic migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Checkout pinned Metrolist source and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: Denislah/Metrolist
+          ref: c557df5edb6b3ad989531d3a17858dcd38148785
+          path: .upstream
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Copy source without overwriting DeMusic branding or workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Preserve all existing DeMusic files. Upstream GitHub Actions
+          # workflows are intentionally excluded because the connected GitHub
+          # App cannot push workflow-file changes without workflows:write.
+          rsync -a --ignore-existing --exclude='.git' --exclude='.github/workflows/***' .upstream/ ./
+          # Submodules were checked out recursively above. Their contents are
+          # now vendored as ordinary files, so remove the upstream declaration.
+          rm -f .gitmodules
+          rm -rf .upstream
+          test -x gradlew
+          test -f settings.gradle.kts
+          test -d androidApp
+          test -d shared
+          test -f LICENSE
+
+      - name: Commit migrated source on this branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes detected; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: migrate complete Metrolist source into DeMusic"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
