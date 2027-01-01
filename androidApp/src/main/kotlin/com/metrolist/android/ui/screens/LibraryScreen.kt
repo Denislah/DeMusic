@@ -827,7 +827,7 @@ fun LibraryScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF102844), Color(0xFF061326), Color(0xFF040D1B))))) {
+    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF21152B), Color(0xFF100F19), Color(0xFF090A11))))) {
         if (LocalIsTv.current) {
             Box(Modifier.fillMaxSize()) { content() }
         } else {
