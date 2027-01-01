@@ -368,6 +368,8 @@ class App :
         get<ClientHealthTracker>()
         hadLegacyInstallationAtStartup = legacyInstallation
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
+        // DeMusic opens straight to Home, without the welcome screens.
+        onboardingManager.complete()
         if (hadLegacyInstallationAtStartup) {
             Settings.shared.migrateLegacyV13AccountSettings()
             // A cold MusicService bind may already have loaded the accounts before the migration ran.
