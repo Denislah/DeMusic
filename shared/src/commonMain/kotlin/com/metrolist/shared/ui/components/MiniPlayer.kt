@@ -233,11 +233,11 @@ fun MiniPlayer(
         onClick = onExpand,
         cornerRadius = cornerRadius,
         elevation = 8.dp,
-        color = backgroundColor,
+        color = Color(0xD9163452),
         border =
             BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                color = Color(0x889CCBFF),
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
