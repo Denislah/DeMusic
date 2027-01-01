@@ -1,5 +1,7 @@
 package com.metrolist.android.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,7 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,23 +31,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.metrolist.android.ui.theme.LocalArtworkTint
 import com.metrolist.shared.model.SongItem
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-private val DeMusicBackground = Color(0xFF0E1113)
-private val DeMusicSurface = Color(0xFF1A1D21)
-private val DeMusicSurfaceAlt = Color(0xFF1F2327)
-private val DeMusicAccent = Color(0xFF2EE676)
-private val DeMusicMuted = Color(0xFFABB2B9)
-private val DeMusicText = Color(0xFFF5F7F8)
+private val DeMusicAccent = Color(0xFFA98BFF)
+private val DeMusicMuted = Color(0xFFC4C0D8)
+private val DeMusicText = Color(0xFFF7F5FF)
+private val Glass = Color(0x1FFFFFFF)
+private val GlassEdge = Color(0x33FFFFFF)
 
 /** DeMusic home UI. Music data and playback remain connected to MetroList's Android engine. */
 @Composable
@@ -57,70 +57,32 @@ fun DeMusicHomeScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+    val tint = LocalArtworkTint.current
+    val top by animateColorAsState(lerp(Color(0xFF0B0A1A), tint, 0.55f), tween(700), label = "homeTop")
+    val bottom = MaterialTheme.colorScheme.surface
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF161A1D), DeMusicBackground, Color(0xFF0E1113)),
-                ),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(0f to bottom, 0.28f to top, 1f to bottom)),
+        contentPadding =
+            PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = contentPadding.calculateTopPadding() + 8.dp,
+                bottom = contentPadding.calculateBottomPadding() + 26.dp,
             ),
-        contentPadding = PaddingValues(
-            start = 18.dp,
-            end = 18.dp,
-            top = contentPadding.calculateTopPadding() + 14.dp,
-            bottom = contentPadding.calculateBottomPadding() + 26.dp,
-        ),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())),
-                    color = DeMusicMuted,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text("Beranda", color = DeMusicText, fontSize = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-            }
+            Text(
+                "Rasakan musiknya, nikmati momennya.",
+                color = DeMusicMuted,
+                fontSize = 13.sp,
+            )
         }
-
         item {
-            Column(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF262B30), Color(0xFF1A1D21)),
-                        ),
-                    )
-                    .border(1.dp, Color(0x663A4248), RoundedCornerShape(26.dp))
-                    .padding(19.dp),
-                verticalArrangement = Arrangement.spacedBy(13.dp),
-            ) {
-                Text("MIX UNTUK HARI INI", color = DeMusicAccent, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-                Text("Biarkan musik\nmenemani harimu.", color = Color.White, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Putar acak koleksimu", color = Color(0xFFDDE2E6), fontSize = 12.sp)
-                    Spacer(Modifier.weight(1f))
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color.White, Color(0xFFE6E9EC))))
-                            .clickable(onClick = onShuffle),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("▶", color = Color(0xFF1A1D21), fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Baru diputar", color = DeMusicText, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.weight(1f))
-                Text("${songs.size} lagu", color = DeMusicMuted, fontSize = 11.sp)
-            }
+            HeroCard(songs.firstOrNull(), tint, onShuffle)
         }
 
         if (songs.isEmpty()) {
@@ -134,68 +96,134 @@ fun DeMusicHomeScreen(
                 }
             }
         } else {
+            item { SectionTitle("Baru diputar") }
             item {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     songs.take(12).forEach { song ->
                         Column(
-                            Modifier.width(142.dp).clickable { onSongClick(song) },
-                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                            Modifier
+                                .width(124.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Glass)
+                                .border(1.dp, GlassEdge, RoundedCornerShape(18.dp))
+                                .clickable { onSongClick(song) }
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            Box(
-                                Modifier.size(142.dp).clip(RoundedCornerShape(19.dp))
-                                    .background(DeMusicSurface)
-                                    .border(1.dp, Color(0x663A4248), RoundedCornerShape(19.dp)),
-                            ) {
+                            Box {
                                 AsyncImage(
                                     model = song.thumbnail,
-                                    contentDescription = song.title,
+                                    contentDescription = null,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.size(112.dp).clip(RoundedCornerShape(13.dp)),
                                 )
-                                Box(
-                                    Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                                        .size(32.dp).clip(CircleShape)
-                                        .background(Color(0xCC161A1D)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text("▶", color = Color.White, fontSize = 12.sp)
-                                }
+                                PlayDot(Modifier.align(Alignment.BottomEnd).padding(6.dp))
                             }
-                            Text(song.title, color = DeMusicText, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(song.title, color = DeMusicText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(song.artists.joinToString { it.name }, color = DeMusicMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
 
-            item {
-                Text("Pilihan untuk didengarkan", color = DeMusicText, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-            }
-            items(songs.take(20), key = { it.id }) { song ->
+            item { SectionTitle("Rekomendasi untukmu") }
+            // Start after the cards above, unless there are too few songs for that.
+            items(if (songs.size > 16) songs.drop(12).take(20) else songs, key = { it.id }) { song ->
                 Row(
-                    Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Glass)
+                        .border(1.dp, GlassEdge, RoundedCornerShape(16.dp))
                         .clickable { onSongClick(song) }
-                        .padding(vertical = 2.dp),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AsyncImage(
                         model = song.thumbnail,
                         contentDescription = null,
-                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)),
                         contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(11.dp)),
                     )
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(song.title, color = DeMusicText, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(song.artists.joinToString { it.name }, color = DeMusicMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.title, color = DeMusicText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.artists.joinToString { it.name }, color = DeMusicMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("⋯", color = DeMusicMuted, fontSize = 24.sp)
+                    PlayDot()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HeroCard(
+    song: SongItem?,
+    tint: Color,
+    onPlay: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(lerp(Color(0xFF15122E), tint, 0.6f))
+            .border(1.dp, GlassEdge, RoundedCornerShape(26.dp)),
+    ) {
+        if (song != null) {
+            AsyncImage(
+                model = song.thumbnail,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.62f),
+            )
+        }
+        // Fades the cover into the card so the text stays readable.
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.horizontalGradient(
+                    0.38f to lerp(Color(0xFF15122E), tint, 0.6f),
+                    0.85f to Color.Transparent,
+                ),
+            ),
+        )
+        Column(
+            Modifier.align(Alignment.CenterStart).padding(20.dp).fillMaxWidth(0.6f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Good Vibes\nOnly", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
+            Text("Lagu pilihan untuk momen terbaikmu.", color = Color(0xFFEDEAFF), fontSize = 12.sp, lineHeight = 16.sp)
+            Text(
+                "▶  Putar sekarang",
+                color = Color(0xFF241B52),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier =
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable(onClick = onPlay)
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, color = DeMusicText, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+private fun PlayDot(modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(30.dp).clip(CircleShape).background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("▶", color = Color(0xFF241B52), fontSize = 11.sp)
     }
 }
 
@@ -204,8 +232,8 @@ private fun DeMusicPanel(content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(DeMusicSurface)
-            .border(1.dp, Color(0x553A4248), RoundedCornerShape(20.dp)),
+            .background(Glass)
+            .border(1.dp, GlassEdge, RoundedCornerShape(20.dp)),
     ) {
         content()
     }

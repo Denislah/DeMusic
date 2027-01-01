@@ -100,7 +100,7 @@ private fun <T> FloatingNavigationBar(
         Surface(
             modifier = Modifier.wrapContentWidth().height(FloatingBarHeight).border(1.dp, Color(0x33FFFFFF), CircleShape),
             shape = CircleShape,
-            color = Color(0xF01A1D21),
+            color = Color(0xE61A1838),
             contentColor = Color(0xFFF1F3F5),
             shadowElevation = 18.dp,
         ) {
@@ -123,11 +123,11 @@ private fun <T> FloatingNavigationBar(
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val container by animateColorAsState(
-                if (selected) Color(0x332EE676) else Color(0xF01A1D21),
+                if (selected) Color(0x55A98BFF) else Color(0xE61A1838),
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
-                if (selected) Color(0xFF2EE676) else Color(0xFFF1F3F5),
+                if (selected) Color(0xFFA98BFF) else Color(0xFFF1F3F5),
                 label = "floatingSearchContent",
             )
             Surface(
@@ -157,11 +157,11 @@ private fun <T> FloatingNavigationItem(
     modifier: Modifier = Modifier,
 ) {
     val indicator by animateColorAsState(
-        if (selected) Color(0x332EE676) else Color.Transparent,
+        if (selected) Color(0x55A98BFF) else Color.Transparent,
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) Color(0xFF2EE676) else Color(0xFFF1F3F5),
+        if (selected) Color(0xFFA98BFF) else Color(0xFFF1F3F5),
         label = "floatingItemContent",
     )
     Row(

@@ -478,17 +478,15 @@ fun MetrolistApp(
         BlockScreenshots()
     }
 
-    val artworkSeedColor =
-        playbackViewModel.seedColor
-            .collectAsState()
-            .value
-            .takeIf { songArtworkColorsEnabled }
+    val coverColor = playbackViewModel.seedColor.collectAsState().value
+    val artworkSeedColor = coverColor.takeIf { songArtworkColorsEnabled }
     MetrolistTheme(
         darkTheme = darkTheme,
         dynamicColor = false,
-        themeColor = Color(0xFF2EE676),
+        themeColor = Color(0xFFA98BFF),
         themeColorFromArtwork = false,
         pureBlack = pureBlack,
+        artworkTint = coverColor,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -1733,7 +1731,7 @@ fun MetrolistApp(
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {

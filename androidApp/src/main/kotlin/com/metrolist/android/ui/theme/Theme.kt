@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +57,7 @@ fun MetrolistTheme(
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = false,
+    artworkTint: Color? = null,
     content: @Composable () -> Unit,
 ) {
     // DeMusic has a single dark look, whatever the system theme is.
@@ -65,28 +67,29 @@ fun MetrolistTheme(
     SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
+    val tint = artworkTint ?: LocalArtworkTint.current
     val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor).copy(
-    primary = Color(0xFF2EE676),
-    onPrimary = Color(0xFF04210F),
-    primaryContainer = Color(0xFF2B3034),
+    primary = Color(0xFFA98BFF),
+    onPrimary = Color(0xFF1B0A45),
+    primaryContainer = lerp(Color(0xFF0B0A1A), tint, 0.45f),
     onPrimaryContainer = Color(0xFFF1F3F5),
-    secondary = Color(0xFFA7F3C4),
-    onSecondary = Color(0xFF04210F),
-    secondaryContainer = Color(0xFF25292E),
+    secondary = Color(0xFFC9B8FF),
+    onSecondary = Color(0xFF1B0A45),
+    secondaryContainer = lerp(Color(0xFF0B0A1A), tint, 0.38f),
     onSecondaryContainer = Color(0xFFF1F3F5),
-    background = Color(0xFF0E1113),
+    background = lerp(Color(0xFF0B0A1A), tint, 0.22f),
     onBackground = Color(0xFFF1F3F5),
-    surface = Color(0xFF0E1113),
+    surface = lerp(Color(0xFF0B0A1A), tint, 0.22f),
     onSurface = Color(0xFFF1F3F5),
-    surfaceVariant = Color(0xFF22262A),
-    onSurfaceVariant = Color(0xFFABB2B9),
-    surfaceContainerLowest = Color(0xFF0A0C0E),
-    surfaceContainerLow = Color(0xFF15181B),
-    surfaceContainer = Color(0xFF1A1D21),
-    surfaceContainerHigh = Color(0xFF22262A),
-    surfaceContainerHighest = Color(0xFF2B3034),
-    outline = Color(0xFF6B737B),
-    outlineVariant = Color(0xFF33393F),
+    surfaceVariant = lerp(Color(0xFF0B0A1A), tint, 0.3f),
+    onSurfaceVariant = Color(0xFFC4C0D8),
+    surfaceContainerLowest = lerp(Color(0xFF0B0A1A), tint, 0.14f),
+    surfaceContainerLow = lerp(Color(0xFF0B0A1A), tint, 0.24f),
+    surfaceContainer = lerp(Color(0xFF0B0A1A), tint, 0.28f),
+    surfaceContainerHigh = lerp(Color(0xFF0B0A1A), tint, 0.3f),
+    surfaceContainerHighest = lerp(Color(0xFF0B0A1A), tint, 0.32f),
+    outline = Color(0xFF8079A0),
+    outlineVariant = Color(0xFF3D3860),
 )
     val playerDarkColorScheme =
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
@@ -108,7 +111,10 @@ fun MetrolistTheme(
         onDispose { }
     }
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
+    CompositionLocalProvider(
+        LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
+        LocalArtworkTint provides tint,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = getAppTypography(),

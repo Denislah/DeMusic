@@ -159,8 +159,8 @@ fun ExpressiveFilterChip(
             ToggleButtonDefaults.colors(
                 containerColor = Color(0x6633393F),
                 contentColor = Color(0xFFF1F3F5),
-                checkedContainerColor = Color(0xFF2EE676),
-                checkedContentColor = Color(0xFF04210F),
+                checkedContainerColor = Color(0xFFA98BFF),
+                checkedContentColor = Color(0xFF1B0A45),
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
