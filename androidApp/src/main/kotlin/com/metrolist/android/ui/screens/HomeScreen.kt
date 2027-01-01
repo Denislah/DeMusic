@@ -67,6 +67,7 @@ import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.menu.MediaMenuBottomSheet
 import com.metrolist.android.ui.utils.playSong
+import com.metrolist.android.ui.screens.DeMusicHomeScreen
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -318,100 +319,19 @@ fun HomeScreen(
             } else {
                 Modifier
             }
-        HomeContent(
-            uiState = uiState,
-            shelfCache = viewModel.shared.shelfCache,
-            onLoadMore = viewModel.shared::loadMoreSections,
-            text = sharedText,
-            onVideoItemClick = onVideoItemClick,
-            onItemClick = onHomeItemClick,
-            onSpeedDialItemClick = onSpeedDialItemClick,
-            onItemLongClick = onItemLongClick,
-            onShuffleSongs = onShuffleSongs,
-            onPlaySongs = onPlaySongs,
-            onLibraryClick = onNavigateToLibrary,
-            onLocalShelfClick = onNavigateToHomeSection,
-            onArtistClick = onNavigateToArtist,
-            isItemEnabled = isHomeItemEnabled,
-            onShowSurpriseMenu = onShowSurpriseMenu,
-            currentSongId = currentSongId,
-            isPlaying = isPlaying,
-            speedDialSurpriseAtEndOfFirstPage = true,
-            listState = listState,
-            contentPadding =
-                PaddingValues(
-                    top = topPadding,
-                    bottom = miniPlayerInset + 16.dp,
-                ),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .then(layoutTrackModifier)
-                    .focusRestorer(),
-            header = { horizontalShelves ->
-                if (isTv) {
-                    item(key = "tv_refresh") {
-                        Button(
-                            // Disabling the button while it refreshes would drop the remote's focus.
-                            onClick = { if (!showTopRefreshIndicator) refreshHome() },
-                            enabled = rootActive,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
-                        }
-                    }
-                }
-                when {
-                    uiState.showLoadingPlaceholder -> {
-                        item(key = "home_loading") {
-                            HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
-                        }
-                    }
-
-                    isOffline && uiState.hasNoHomeContent() -> {
-                        item(key = "home_offline") {
-                            Text(offlineHomeEmptyText(), modifier = Modifier.padding(24.dp))
-                        }
-                    }
-
-                    !isOffline && uiState.showLoadError -> {
-                        item {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                            ) {
-                                Text(
-                                    uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
-                                        ?: stringResource(Res.string.home_load_failed),
-                                )
-                                TextButton(onClick = { viewModel.shared.refresh {} }, shapes = ButtonDefaults.shapes()) {
-                                    Text(stringResource(Res.string.try_again))
-                                }
-                            }
-                        }
-                    }
-
-                    else -> {
-                        if (!Settings.shared.hideHomeGenreChips || selectedChip != null) {
-                            item {
-                                ChipShelf(
-                                    options = uiState.chips,
-                                    selectedOption = selectedChip,
-                                    onSelectionChange = viewModel.shared::toggleChip,
-                                    label = { it.title },
-                                    modifier = Modifier.padding(top = 1.dp),
-                                )
-                            }
-                        }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
-                        }
-                    }
-                }
-            },
+        DeMusicHomeScreen(
+            songs = uiState.loadedHomeSongs().filter(isHomeItemEnabled),
+            isLoading = uiState.isLoading || uiState.isContentLoading,
+            onSongClick = { song -> onHomeItemClick(song) },
+            onShuffle = ::shuffleHomeContent,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(layoutTrackModifier)
+                .focusRestorer(),
+            contentPadding = PaddingValues(
+                top = topPadding,
+                bottom = miniPlayerInset + 16.dp,
+            ),
         )
     }
 
