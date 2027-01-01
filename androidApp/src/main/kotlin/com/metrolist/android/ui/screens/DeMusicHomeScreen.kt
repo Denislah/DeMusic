@@ -36,12 +36,14 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.metrolist.shared.model.SongItem
 
-private val DeMusicNight = Color(0xFF061326)
-private val DeMusicIce = Color(0xFF9CCBFF)
-private val DeMusicGlass = Color(0xB31A3554)
-private val DeMusicEdge = Color(0x668FC5FF)
+private val DeMusicBackground = Color(0xFF160B1D)
+private val DeMusicSurface = Color(0xFF26152D)
+private val DeMusicSurfaceAlt = Color(0xFF321B38)
+private val DeMusicAccent = Color(0xFFE8A9D8)
+private val DeMusicMuted = Color(0xFFB9A6BC)
+private val DeMusicText = Color(0xFFFFF5FF)
 
-/** DeMusic's independent home composition. Playback and song data remain owned by the existing app layer. */
+/** DeMusic home UI. Music data and playback remain connected to MetroList's Android engine. */
 @Composable
 fun DeMusicHomeScreen(
     songs: List<SongItem>,
@@ -54,120 +56,158 @@ fun DeMusicHomeScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(DeMusicNight),
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF211027), DeMusicBackground, Color(0xFF100912)),
+                ),
+            ),
         contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = contentPadding.calculateTopPadding() + 18.dp,
-            bottom = contentPadding.calculateBottomPadding() + 28.dp,
+            start = 18.dp,
+            end = 18.dp,
+            top = contentPadding.calculateTopPadding() + 14.dp,
+            bottom = contentPadding.calculateBottomPadding() + 26.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("DEMUSIC", color = DeMusicIce, fontSize = 12.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "Your sound.\nYour space.",
-                    color = Color(0xFFF2F7FF),
-                    fontSize = 34.sp,
-                    lineHeight = 39.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text("A little more feeling in every frequency.", color = Color(0xFF9BAFC8), fontSize = 14.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("DEMUSIC", color = DeMusicAccent, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                    Text("Beranda", color = DeMusicText, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                    Text("Temukan suasana musikmu.", color = DeMusicMuted, fontSize = 13.sp)
+                }
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape)
+                        .background(Color(0xFF39213F))
+                        .border(1.dp, Color(0xFF70436F), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("D", color = DeMusicAccent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
+
         item {
-            DeMusicGlassPanel(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                content = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF673B68), Color(0xFF3A2448), Color(0xFF24172F)),
+                        ),
+                    )
+                    .border(1.dp, Color(0x665F3C64), RoundedCornerShape(26.dp))
+                    .padding(19.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp),
+            ) {
+                Text("MIX UNTUK HARI INI", color = Color(0xFFFFC8EC), fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Text("Biarkan musik\nmenemani harimu.", color = Color.White, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Putar acak koleksimu", color = Color(0xFFE8D6EA), fontSize = 12.sp)
+                    Spacer(Modifier.weight(1f))
+                    Box(
+                        Modifier.size(48.dp).clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(Color(0xFFFFD4EF), Color(0xFFD98ACB))))
+                            .clickable(onClick = onShuffle),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("MAKE IT YOUR MOMENT", color = DeMusicIce, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                            Text("Press play.\nLet everything flow.", color = Color.White, fontSize = 21.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold)
-                            Text("Shuffle your music collection", color = Color(0xFFB4C7DD), fontSize = 12.sp)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(62.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(Color(0xFFB8DCFF), Color(0xFF668FC7))))
-                                .clickable(onClick = onShuffle),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("▶", color = Color(0xFF07172C), fontSize = 24.sp)
-                        }
+                        Text("▶", color = Color(0xFF281329), fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
-                },
-            )
+                }
+            }
         }
+
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Recently in your orbit", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.weight(1f))
-                    Text("${songs.size} tracks", color = Color(0xFF91A9C5), fontSize = 12.sp)
+                    Text("Jelajahi suasana", color = DeMusicText, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 }
-                if (songs.isEmpty()) {
-                    DeMusicGlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(22.dp)) {
-                        Text(
-                            if (isLoading) "Gathering your music…" else "Your music will appear here when it is ready.",
-                            color = Color(0xFFB8CBE0),
-                            modifier = Modifier.padding(20.dp),
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        songs.take(12).forEach { song ->
-                            Column(
-                                modifier = Modifier.width(142.dp).clickable { onSongClick(song) },
-                                verticalArrangement = Arrangement.spacedBy(7.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 142.dp, height = 142.dp)
-                                        .clip(RoundedCornerShape(22.dp))
-                                        .background(DeMusicGlass)
-                                        .border(1.dp, DeMusicEdge, RoundedCornerShape(22.dp)),
-                                ) {
-                                    AsyncImage(
-                                        model = song.thumbnail,
-                                        contentDescription = song.title,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                    Box(
-                                        Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                                            .size(34.dp).clip(CircleShape)
-                                            .background(Color(0xCC0A1B31)),
-                                        contentAlignment = Alignment.Center,
-                                    ) { Text("▶", color = Color.White, fontSize = 13.sp) }
-                                }
-                                Text(song.title, color = Color(0xFFF1F6FF), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(song.artists.joinToString { it.name }, color = Color(0xFF8FA6C1), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    listOf("Untukmu", "Pop", "Indie", "Hip-hop", "Chill", "Rock").forEachIndexed { index, label ->
+                        Box(
+                            Modifier.clip(RoundedCornerShape(50))
+                                .background(if (index == 0) DeMusicAccent else DeMusicSurface)
+                                .border(1.dp, Color(0x334F3653), RoundedCornerShape(50))
+                                .padding(horizontal = 16.dp, vertical = 9.dp),
+                        ) {
+                            Text(label, color = if (index == 0) Color(0xFF281329) else DeMusicMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
             }
         }
-        if (songs.isNotEmpty()) {
+
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Baru diputar", color = DeMusicText, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+                Text("${songs.size} lagu", color = DeMusicMuted, fontSize = 11.sp)
+            }
+        }
+
+        if (songs.isEmpty()) {
             item {
-                Text("A closer listen", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                DeMusicPanel {
+                    Text(
+                        if (isLoading) "Sedang memuat musikmu…" else "Lagu yang kamu putar akan muncul di sini.",
+                        color = DeMusicMuted,
+                        modifier = Modifier.padding(18.dp),
+                    )
+                }
+            }
+        } else {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(13.dp),
+                ) {
+                    songs.take(12).forEach { song ->
+                        Column(
+                            Modifier.width(142.dp).clickable { onSongClick(song) },
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            Box(
+                                Modifier.size(142.dp).clip(RoundedCornerShape(19.dp))
+                                    .background(DeMusicSurface)
+                                    .border(1.dp, Color(0x665F3C64), RoundedCornerShape(19.dp)),
+                            ) {
+                                AsyncImage(
+                                    model = song.thumbnail,
+                                    contentDescription = song.title,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                Box(
+                                    Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                                        .size(32.dp).clip(CircleShape)
+                                        .background(Color(0xCC211027)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("▶", color = Color.White, fontSize = 12.sp)
+                                }
+                            }
+                            Text(song.title, color = DeMusicText, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(song.artists.joinToString { it.name }, color = DeMusicMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+
+            item {
+                Text("Pilihan untuk didengarkan", color = DeMusicText, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             }
             items(songs.take(20), key = { it.id }) { song ->
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DeMusicGlass)
-                        .border(1.dp, Color(0x332E5D87), RoundedCornerShape(20.dp))
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(DeMusicSurface.copy(alpha = 0.88f))
+                        .border(1.dp, Color(0x334F3653), RoundedCornerShape(17.dp))
                         .clickable { onSongClick(song) }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -175,13 +215,13 @@ fun DeMusicHomeScreen(
                     AsyncImage(
                         model = song.thumbnail,
                         contentDescription = null,
-                        modifier = Modifier.size(54.dp).clip(RoundedCornerShape(14.dp)),
+                        modifier = Modifier.size(54.dp).clip(RoundedCornerShape(12.dp)),
                     )
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(song.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(song.artists.joinToString { it.name }, color = Color(0xFF91A9C5), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.title, color = DeMusicText, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.artists.joinToString { it.name }, color = DeMusicMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("⋯", color = DeMusicIce, fontSize = 25.sp)
+                    Text("⋯", color = DeMusicAccent, fontSize = 24.sp)
                 }
             }
         }
@@ -189,25 +229,13 @@ fun DeMusicHomeScreen(
 }
 
 @Composable
-private fun DeMusicGlassPanel(
-    modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(24.dp),
-    content: @Composable () -> Unit,
-) {
+private fun DeMusicPanel(content: @Composable () -> Unit) {
     Box(
-        modifier = modifier
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xCC274665), Color(0x99152D49), Color(0xCC10243C)),
-                ),
-            )
-            .border(1.dp, DeMusicEdge, shape),
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(DeMusicSurface)
+            .border(1.dp, Color(0x554F3653), RoundedCornerShape(20.dp)),
     ) {
-        Box(
-            Modifier.fillMaxWidth().height(1.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0x99D8ECFF), Color.Transparent))),
-        )
         content()
     }
 }
