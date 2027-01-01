@@ -156,10 +156,10 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(chipHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = Color(0x663B5D83),
+                contentColor = Color(0xFFEAF4FF),
+                checkedContainerColor = Color(0xB38ABEFF),
+                checkedContentColor = Color(0xFF07182D),
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
