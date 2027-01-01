@@ -362,15 +362,6 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
-            HomeFloatingActions(
-                visibleState = showFloatingActions,
-                bottomInsetState = floatingActionsBottomInset,
-                onRecognizeMusic = onNavigateToRecognition,
-                onShuffle = ::shuffleHomeContent,
-                modifier = Modifier.align(Alignment.BottomEnd),
-            )
-        }
     }
 
     HomeItemMenu(
@@ -389,49 +380,6 @@ fun HomeScreen(
             onDismiss = { showSpeedDialSurpriseMenu = false },
             onSetPinned = viewModel.shared::setSpeedDialSurprisePinned,
         )
-    }
-}
-
-@Composable
-private fun HomeFloatingActions(
-    visibleState: State<Boolean>,
-    bottomInsetState: State<Dp>,
-    onRecognizeMusic: () -> Unit,
-    onShuffle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        visible = visibleState.value,
-        enter = fadeIn() + slideInVertically(slideMotion()) { it / 2 },
-        exit = fadeOut() + slideOutVertically(slideMotion()) { it / 2 },
-        modifier = modifier.padding(bottom = bottomInsetState.value),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            SmallFloatingActionButton(
-                onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.AudioCapture,
-                    contentDescription = stringResource(Res.string.recognize_music),
-                )
-            }
-            FloatingActionButton(
-                onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = stringResource(Res.string.shuffle),
-                )
-            }
-        }
     }
 }
 
