@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - demusic/source-migration
+      - main
 
 permissions:
   contents: read
