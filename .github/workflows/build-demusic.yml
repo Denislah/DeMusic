@@ -59,14 +59,7 @@ jobs:
                               '<string name="app_name_debug" translatable="false">DeMusic</string>')
           strings.write_text(data)
 
-          # Use the exact user-supplied DeMusic logo for the Android launcher.
-          shutil.copyfile("assets/demusic-logo.webp",
-                          "androidApp/src/main/res/drawable-nodpi/demusic_logo.webp")
-          Path("androidApp/src/main/res/drawable/ic_launcher_foreground.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-              android:src="@drawable/demusic_logo"
-              android:gravity="center" />
-          """)
+          # Keep the repository's existing launcher assets until the final DeMusic logo is added.
           colors = Path("androidApp/src/main/res/values/colors.xml")
           colors.write_text(colors.read_text().replace(
               '<color name="ic_launcher_background">#FF000000</color>',
