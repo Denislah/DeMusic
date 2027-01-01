@@ -36,10 +36,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rsync -a --ignore-existing --exclude='.git' .upstream/ ./
-          # Submodules were checked out recursively above. Their files are now
-          # vendored into DeMusic as ordinary tracked files, so the upstream
-          # submodule declaration is no longer needed.
+          # Preserve all existing DeMusic files. Upstream GitHub Actions
+          # workflows are intentionally excluded because the connected GitHub
+          # App cannot push workflow-file changes without workflows:write.
+          rsync -a --ignore-existing --exclude='.git' --exclude='.github/workflows/***' .upstream/ ./
+          # Submodules were checked out recursively above. Their contents are
+          # now vendored as ordinary files, so remove the upstream declaration.
           rm -f .gitmodules
           rm -rf .upstream
           test -x gradlew
