@@ -6,6 +6,13 @@
 package com.metrolist.android.ui.theme
 
 import android.graphics.Bitmap
+import kotlinx.coroutines.flow.collectLatest
+import com.metrolist.android.ui.demusic.DeMusicColors
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -57,7 +64,7 @@ fun MetrolistTheme(
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = false,
-    artworkTint: Color? = null,
+    artwork: State<Color?>? = null,
     content: @Composable () -> Unit,
 ) {
     // DeMusic has a single dark look, whatever the system theme is.
@@ -67,30 +74,9 @@ fun MetrolistTheme(
     SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val tint = artworkTint ?: LocalArtworkTint.current
-    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor).copy(
-    primary = Color(0xFFA98BFF),
-    onPrimary = Color(0xFF1B0A45),
-    primaryContainer = lerp(Color(0xFF0B0A1A), tint, 0.45f),
-    onPrimaryContainer = Color(0xFFF1F3F5),
-    secondary = Color(0xFFC9B8FF),
-    onSecondary = Color(0xFF1B0A45),
-    secondaryContainer = lerp(Color(0xFF0B0A1A), tint, 0.38f),
-    onSecondaryContainer = Color(0xFFF1F3F5),
-    background = lerp(Color(0xFF0B0A1A), tint, 0.22f),
-    onBackground = Color(0xFFF1F3F5),
-    surface = lerp(Color(0xFF0B0A1A), tint, 0.22f),
-    onSurface = Color(0xFFF1F3F5),
-    surfaceVariant = lerp(Color(0xFF0B0A1A), tint, 0.3f),
-    onSurfaceVariant = Color(0xFFC4C0D8),
-    surfaceContainerLowest = lerp(Color(0xFF0B0A1A), tint, 0.14f),
-    surfaceContainerLow = lerp(Color(0xFF0B0A1A), tint, 0.24f),
-    surfaceContainer = lerp(Color(0xFF0B0A1A), tint, 0.28f),
-    surfaceContainerHigh = lerp(Color(0xFF0B0A1A), tint, 0.3f),
-    surfaceContainerHighest = lerp(Color(0xFF0B0A1A), tint, 0.32f),
-    outline = Color(0xFF8079A0),
-    outlineVariant = Color(0xFF3D3860),
-)
+    val generated = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+    // Surfaces stay neutral: only the background light follows the cover, so a new song leaves the colour scheme alone.
+    val baseColorScheme = remember(generated, themeColor) { generated.deMusicColors(themeColor) }
     val playerDarkColorScheme =
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
@@ -111,9 +97,10 @@ fun MetrolistTheme(
         onDispose { }
     }
 
+    val artworkTint = rememberArtworkTint(artwork)
     CompositionLocalProvider(
         LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
-        LocalArtworkTint provides tint,
+        LocalArtworkTint provides artworkTint,
     ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
@@ -131,6 +118,46 @@ fun MetrolistTheme(
         }
     }
 }
+
+/** Reads the cover colour outside composition, so a song change recomposes nothing. */
+@Composable
+private fun rememberArtworkTint(artwork: State<Color?>?): State<Color> {
+    val tint = remember { Animatable(DeMusicBrandTint) }
+    LaunchedEffect(artwork) {
+        snapshotFlow { artwork?.value ?: DeMusicBrandTint }.collectLatest { tint.animateTo(it, tween(ARTWORK_FADE_MS)) }
+    }
+    return tint.asState()
+}
+
+private fun ColorScheme.deMusicColors(accent: Color): ColorScheme =
+    copy(
+        primary = accent,
+        onPrimary = DeMusicColors.OnAccent,
+        primaryContainer = lerp(DeMusicColors.SurfaceHigh, accent, 0.28f),
+        onPrimaryContainer = DeMusicColors.Text,
+        secondary = lerp(accent, Color.White, 0.35f),
+        onSecondary = DeMusicColors.OnAccent,
+        secondaryContainer = lerp(DeMusicColors.SurfaceHigh, accent, 0.2f),
+        onSecondaryContainer = DeMusicColors.Text,
+        background = DeMusicColors.Background,
+        onBackground = DeMusicColors.Text,
+        surface = DeMusicColors.Background,
+        onSurface = DeMusicColors.Text,
+        surfaceVariant = DeMusicColors.SurfaceHigh,
+        onSurfaceVariant = DeMusicColors.TextSecondary,
+        surfaceTint = accent,
+        surfaceDim = DeMusicColors.Background,
+        surfaceBright = DeMusicColors.SurfaceHigh,
+        surfaceContainerLowest = DeMusicColors.Background,
+        surfaceContainerLow = DeMusicColors.Surface,
+        surfaceContainer = DeMusicColors.Surface,
+        surfaceContainerHigh = DeMusicColors.SurfaceRaised,
+        surfaceContainerHighest = DeMusicColors.SurfaceHigh,
+        outline = DeMusicColors.Outline,
+        outlineVariant = DeMusicColors.OutlineVariant,
+    )
+
+private const val ARTWORK_FADE_MS = 900
 
 @Composable
 private fun rememberAppColorScheme(

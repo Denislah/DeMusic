@@ -29,6 +29,9 @@ sealed class Screen : NavKey {
     data object Search : Screen()
 
     @Serializable
+    data object You : Screen()
+
+    @Serializable
     data object EasterEgg : Screen()
 
     @Serializable

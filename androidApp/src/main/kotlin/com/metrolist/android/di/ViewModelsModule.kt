@@ -3,6 +3,7 @@ package com.metrolist.android.di
 import android.app.Application
 import com.metrolist.android.R
 import com.metrolist.android.data.PlayHistoryRepository
+import com.metrolist.android.ui.demusic.ListeningViewModel
 import com.metrolist.android.playback.AndroidPlayerPlatformServices
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.viewmodels.AboutArtistViewModel
@@ -33,6 +34,8 @@ val viewModelsModule =
         singleOf(::PlayHistoryRepository)
 
         viewModel { StatsViewModel(get<PlayHistoryRepository>()) }
+
+        viewModel { ListeningViewModel(get<PlayHistoryRepository>()) }
 
         viewModel { params ->
             AlbumViewModel(

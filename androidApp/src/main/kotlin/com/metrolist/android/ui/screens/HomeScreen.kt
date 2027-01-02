@@ -68,6 +68,11 @@ import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.menu.MediaMenuBottomSheet
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.ui.screens.DeMusicHomeScreen
+import com.metrolist.android.ui.demusic.ListeningViewModel
+import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -127,6 +132,8 @@ private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
 @Composable
 fun HomeScreen(
     onNavigateToAlbum: (String) -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
+    onNavigateToStats: () -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToPlaylist: (String, String?) -> Unit = { _, _ -> },
     onNavigateToPodcast: (String) -> Unit = {},
@@ -237,7 +244,13 @@ fun HomeScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
-    val topPadding = tabContentTopPadding()
+    // Phones draw their own large header, so only the status bar needs room.
+    val topPadding =
+        if (LocalUseDesktopUi.current || isTv) {
+            tabContentTopPadding()
+        } else {
+            WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        }
 
     fun shuffleHomeContent() {
         if (playerConnection == null) {
@@ -319,11 +332,36 @@ fun HomeScreen(
             } else {
                 Modifier
             }
+        val listeningViewModel: ListeningViewModel = koinViewModel()
+        val stats by listeningViewModel.stats.collectAsStateWithLifecycle()
+        LaunchedEffect(currentSongId.value, rootActive) { listeningViewModel.refresh() }
+        val shelfText = sharedText
+        val shelves = viewModel.shared.shelfCache.build(uiState, shelfText)
+        val visibleShelves =
+            remember(shelves, isHomeItemEnabled) {
+                shelves.map { shelf -> shelf.copy(items = shelf.items.filter(isHomeItemEnabled)) }
+            }
         DeMusicHomeScreen(
-            songs = uiState.loadedHomeSongs().filter(isHomeItemEnabled),
+            shelves = visibleShelves,
+            chips = uiState.chips,
+            selectedChip = uiState.selectedChip,
+            stats = stats,
             isLoading = uiState.isLoading || uiState.isContentLoading,
-            onSongClick = { song -> onHomeItemClick(song) },
-            onShuffle = ::shuffleHomeContent,
+            currentSongId = currentSongId.value,
+            listState = listState,
+            actions =
+                DeMusicHomeActions(
+                    onItemClick = onHomeItemClick,
+                    onItemLongClick = onItemLongClick,
+                    onPlaySongs = onPlaySongs,
+                    onShuffle = ::shuffleHomeContent,
+                    onHistory = onNavigateToHistory,
+                    onStats = onNavigateToStats,
+                    onChip = viewModel.shared::toggleChip,
+                    onSeeAll = onNavigateToHomeSection,
+                    onLoadMore = viewModel.shared::loadMoreSections,
+                    onRetry = ::refreshHome,
+                ),
             modifier = Modifier
                 .fillMaxSize()
                 .then(layoutTrackModifier)

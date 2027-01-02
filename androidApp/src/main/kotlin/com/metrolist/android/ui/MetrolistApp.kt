@@ -202,6 +202,8 @@ import com.metrolist.android.ui.screens.AutoPlaylistScreen
 import com.metrolist.android.ui.screens.BrowseScreen
 import com.metrolist.android.ui.screens.DownloadsScreen
 import com.metrolist.android.ui.screens.HistoryScreen
+import com.metrolist.android.ui.screens.DeMusicYouActions
+import com.metrolist.android.ui.screens.DeMusicYouScreen
 import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
@@ -232,6 +234,8 @@ import com.metrolist.android.ui.screens.settings.StatsScreen
 import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
 import com.metrolist.android.ui.screens.settings.UpdatesScreen
+import com.metrolist.android.ui.demusic.DeMusicAccent
+import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
@@ -437,8 +441,6 @@ fun MetrolistApp(
         onStopOrDispose { }
     }
 
-    val materialYouEnabled = Settings.shared.materialYouEnabled
-    val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
@@ -478,15 +480,16 @@ fun MetrolistApp(
         BlockScreenshots()
     }
 
-    val coverColor = playbackViewModel.seedColor.collectAsState().value
-    val artworkSeedColor = coverColor.takeIf { songArtworkColorsEnabled }
+    // Not read here: reading it would recompose the whole app on every song change.
+    val coverColor = playbackViewModel.seedColor.collectAsState()
+    val accent = Settings.shared.selectedThemeColor
     MetrolistTheme(
         darkTheme = darkTheme,
         dynamicColor = false,
-        themeColor = Color(0xFFA98BFF),
+        themeColor = if (accent != 0L) parseThemeSeedColor(accent) else DeMusicAccent.BLUE.color,
         themeColorFromArtwork = false,
         pureBlack = pureBlack,
-        artworkTint = coverColor,
+        artwork = coverColor,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -499,7 +502,7 @@ fun MetrolistApp(
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
+        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.You, Screen.EasterEgg) }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
@@ -877,8 +880,11 @@ fun MetrolistApp(
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
 
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        // On phones Home and Library draw their own large headers.
+        val ownHeader =
+            !useDesktopUi && !isAndroidTv && (currentRoute == Screen.Home || currentRoute == Screen.Library)
         val shouldShowTopBar =
-            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens && !ownHeader
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
@@ -1828,6 +1834,8 @@ fun MetrolistApp(
                                                                     pendingSearchQuery = query
                                                                     navigator.navigateToRoot(Screen.Search)
                                                                 },
+                                                                accountName = { authManager.accountName },
+                                                                accountButton = appAccountButton,
                                                             )
                                                         }
                                                     CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
@@ -2642,7 +2650,7 @@ fun resolveAndPersistStartupScreen(): Screen {
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
-        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg -> true
+        Screen.Home, Screen.Search, Screen.Library, Screen.You, Screen.EasterEgg -> true
         else -> false
     }
 
@@ -2660,11 +2668,15 @@ fun getEntryProvider(
     libraryViewModel: LibraryViewModel,
     onSearchResultsVisible: (Boolean) -> Unit = {},
     onSearchInApp: (String) -> Unit = {},
+    accountName: () -> String = { "" },
+    accountButton: @Composable (Modifier) -> Unit = {},
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
             HomeScreen(
                 floatingActionsBottomInset = floatingActionsBottomInset,
+                onNavigateToHistory = { navigator.navigate(Screen.History) },
+                onNavigateToStats = { navigator.navigate(Screen.You) },
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
@@ -2685,6 +2697,23 @@ fun getEntryProvider(
                     navigator.navigate(Screen.HomeSection(shelf.pageKey, shelf.title, shelf.toHomeSection()))
                 },
                 scrollToTopEvents = homeScrollToTopEvents,
+            )
+        }
+
+        entry<Screen.You>(metadata = navTabMetadata) {
+            DeMusicYouScreen(
+                accountName = accountName(),
+                accountButton = accountButton,
+                bottomInset = LocalMiniPlayerBottomInset.current,
+                actions =
+                    DeMusicYouActions(
+                        onHistory = { navigator.navigate(Screen.History) },
+                        onStatistics = { navigator.navigate(Screen.Statistics) },
+                        onRecap = { navigator.navigate(Screen.Wrapped) },
+                        onListenTogether = { navigator.navigate(Screen.ListenTogether) },
+                        onRecognize = { navigator.openRecognition() },
+                        onSettings = { navigator.navigate(Screen.Settings) },
+                    ),
             )
         }
 

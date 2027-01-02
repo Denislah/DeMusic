@@ -61,16 +61,19 @@ jobs:
           mkdir -p "$dir"
           printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$dir/debug.keystore"
 
+      # A release build is minified and not debuggable, which is what makes scrolling smooth.
       - name: Build DeMusic Android APK
-        working-directory: .
         run: |
+          set -euo pipefail
+          export KEYSTORE_PATH="${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
+          export KEYSTORE_PASSWORD=android KEY_ALIAS=androiddebugkey KEY_PASSWORD=android
           chmod +x gradlew
-          ./gradlew :androidApp:assembleStandardDebug --no-daemon
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon
 
       - name: Upload DeMusic APK
         uses: actions/upload-artifact@v4
         with:
-          name: DeMusic-Liquid-Glass-APK
-          path: androidApp/build/outputs/apk/standard/debug/*.apk
+          name: DeMusic-APK
+          path: androidApp/build/outputs/apk/standard/release/*.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14

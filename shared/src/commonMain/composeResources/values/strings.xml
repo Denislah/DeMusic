@@ -6481,4 +6481,30 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="dm_good_morning">Good morning</string>
+    <string name="dm_good_afternoon">Good afternoon</string>
+    <string name="dm_good_evening">Good evening</string>
+    <string name="dm_start_streak">Start your streak today</string>
+    <string name="dm_today_goal">%1$d of %2$d min today</string>
+    <plurals name="dm_streak">
+        <item quantity="one">%1$d day streak</item>
+        <item quantity="other">%1$d day streak</item>
+    </plurals>
+    <string name="dm_made_for_you">Made for you</string>
+    <string name="dm_familiar">Familiar</string>
+    <string name="dm_mix">Mix</string>
+    <string name="dm_new">New</string>
+    <string name="dm_discover">Discover</string>
+    <string name="dm_you">You</string>
+    <string name="dm_listener">DeMusic listener</string>
+    <string name="dm_sign_in">Sign in to YouTube Music</string>
+    <string name="dm_listening_today">Listened today</string>
+    <string name="dm_minutes">%1$d min</string>
+    <string name="dm_your_week">Your week</string>
+    <string name="dm_peak_hour">Peak hour</string>
+    <string name="dm_top_song">On repeat this week</string>
+    <string name="dm_your_space">Your space</string>
+    <string name="dm_accent">Accent color</string>
+    <string name="dm_your_songs">Your songs</string>
+    <string name="dm_collections">Collections</string>
 </resources>
